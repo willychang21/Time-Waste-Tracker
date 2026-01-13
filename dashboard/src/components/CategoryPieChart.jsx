@@ -43,7 +43,7 @@ function CategoryPieChart({ stats, loading }) {
   if (loading) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '160px', height: '160px' }}>
-        <p style={{ color: 'var(--text-tertiary)', fontSize: '14px' }}>載入中...</p>
+        <p style={{ color: 'var(--text-tertiary)', fontSize: '14px' }}>{t('common.loading')}</p>
       </div>
     );
   }
@@ -51,7 +51,7 @@ function CategoryPieChart({ stats, loading }) {
   if (!chartData) {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '160px', height: '160px' }}>
-        <p style={{ color: 'var(--text-tertiary)', fontSize: '14px' }}>尚無資料</p>
+        <p style={{ color: 'var(--text-tertiary)', fontSize: '14px' }}>{t('common.no_data')}</p>
       </div>
     );
   }

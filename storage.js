@@ -401,23 +401,43 @@ async function getWeekRecords() {
 
 /**
  * Add time to specified domain
+ * Supports V3 format { total, hourly }
  * @param {string} domain
  * @param {number} seconds
  * @returns {Promise<void>}
  */
 async function addTime(domain, seconds) {
   const records = await getTimeRecords();
-  const todayKey = getDateKey(new Date());
+  const now = new Date();
+  const todayKey = getDateKey(now);
+  const hourKey = String(now.getHours()).padStart(2, '0');
   
   if (!records[todayKey]) {
     records[todayKey] = {};
   }
   
   if (!records[todayKey][domain]) {
-    records[todayKey][domain] = 0;
+    records[todayKey][domain] = { total: 0, hourly: {} };
   }
   
-  records[todayKey][domain] += seconds;
+  // Compatible V2 format: if number, convert to V3 format
+  if (typeof records[todayKey][domain] === 'number') {
+    records[todayKey][domain] = {
+      total: records[todayKey][domain],
+      hourly: {}
+    };
+  }
+  
+  // Update total time
+  records[todayKey][domain].total += seconds;
+  
+  // Update hourly time
+  if (!records[todayKey][domain].hourly) {
+    records[todayKey][domain].hourly = {};
+  }
+  records[todayKey][domain].hourly[hourKey] = 
+    (records[todayKey][domain].hourly[hourKey] || 0) + seconds;
+  
   await chrome.storage.local.set({ timeRecords: records });
 }
 

@@ -76,6 +76,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // 載入統計資料
   loadStatistics();
 
+  // 執行 i18n 翻譯
+  localizePage();
+
   // 設定定時刷新 (每 1 秒)
   setInterval(loadStatistics, 1000);
 
@@ -700,6 +703,8 @@ async function handleResetWeek() {
   if (confirm('確定要重置本週的所有追蹤紀錄嗎？')) {
     await resetWeek();
     await loadStatistics();
+  }
+}
 
 // i18n Localization
 function localizePage() {

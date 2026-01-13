@@ -235,11 +235,10 @@ export function useStats(dateRange) {
     // 使用者可以手動刷新頁面或點擊刷新按鈕來更新時間統計
     
     const handleStorageChange = (changes) => {
-      // 只有 categories 或 domainCategories 變化時更新
-      if (changes.categories || changes.domainCategories) {
+      // 監聽所有相關數據變化 (包含 timeRecords)
+      if (changes.categories || changes.domainCategories || changes.timeRecords) {
         loadStats();
       }
-      // 不監聽 timeRecords 變化，避免頻繁刷新
     };
 
     chrome.storage.onChanged.addListener(handleStorageChange);
