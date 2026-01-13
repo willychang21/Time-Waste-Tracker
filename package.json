@@ -1,0 +1,12 @@
+{
+  "name": "time-waste-tracker",
+  "version": "1.0.0",
+  "description": "Chrome extension to track time spent on time-wasting domains",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "fast-check": "^3.15.0"
+  }
+}

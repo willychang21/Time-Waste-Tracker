@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Time Waste Tracker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <h1 data-i18n="popup_title">⏱️ Time Waste Tracker</h1>
+      </header>
+
+      <!-- 當前網域偵測區塊 -->
+      <section class="domain-detection-section">
+        <div class="detected-domain">
+          <img id="domain-favicon" class="domain-favicon" src="" alt="" />
+          <span id="current-domain" class="current-domain-text" data-i18n="scanning">偵測中...</span>
+        </div>
+        <div class="domain-actions">
+          <select id="category-select" class="category-select">
+            <option value="" data-i18n="select_category">選擇類別</option>
+          </select>
+          <button id="quick-add-btn" class="btn btn-add" data-i18n="add_btn">新增</button>
+        </div>
+        <div id="domain-status" class="domain-status"></div>
+      </section>
+
+      <!-- 儀表板按鈕 -->
+      <section class="dashboard-section">
+        <button id="open-dashboard-btn" class="btn btn-dashboard" data-i18n="open_dashboard">
+          📊 開啟儀表板
+        </button>
+      </section>
+
+      <section class="stats-section">
+        <div class="stat-card primary">
+          <div class="stat-label" data-i18n="today_total">今日總計</div>
+          <div class="stat-value" id="today-total">0m</div>
+        </div>
+
+        <div class="stat-card secondary">
+          <div class="stat-label" data-i18n="week_avg">週平均</div>
+          <div class="stat-value" id="week-average">0m</div>
+        </div>
+      </section>
+
+      <!-- 類別統計區塊 -->
+      <section class="category-stats-section">
+        <h3 class="section-title" data-i18n="today_stats_title">今日類別統計</h3>
+        <div class="category-stats-container">
+          <div id="category-pie-chart" class="category-pie-chart">
+            <!-- SVG 圓餅圖 -->
+          </div>
+          <div id="category-stats" class="category-stats">
+            <!-- 動態生成類別統計 -->
+          </div>
+        </div>
+      </section>
+
+      <section class="details-section">
+        <button class="toggle-btn" id="toggle-today-details">
+          <span data-i18n="today_details_title">今日網域明細</span>
+          <span class="arrow">▼</span>
+        </button>
+
+        <div class="details-content" id="today-details-content">
+          <div class="domain-breakdown" id="domain-breakdown">
+            <!-- 動態生成今日各網域明細 -->
+          </div>
+        </div>
+      </section>
+
+      <section class="details-section">
+        <button class="toggle-btn" id="toggle-week-details">
+          <span data-i18n="week_details_title">本週每日明細</span>
+          <span class="arrow">▼</span>
+        </button>
+
+        <div class="details-content" id="week-details-content">
+          <div class="week-breakdown" id="week-breakdown">
+            <!-- 動態生成每日明細 -->
+          </div>
+        </div>
+      </section>
+
+      <section class="actions-section">
+        <button class="btn btn-reset" id="reset-today" data-i18n="reset_today">重置今日</button>
+        <button class="btn btn-reset-week" id="reset-week" data-i18n="reset_week">重置本週</button>
+      </section>
+    </div>
+
+    <script src="domainUtils.js"></script>
+    <script src="categoryManager.js"></script>
+    <script src="storage.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

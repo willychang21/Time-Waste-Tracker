@@ -1,0 +1,55 @@
+{
+  "appName": {
+    "message": "Time Waste Tracker",
+    "description": "The name of the extension"
+  },
+  "appDescription": {
+    "message": "Track time spent on custom domains with charts and CSV export.",
+    "description": "The description of the extension"
+  },
+  "popup_title": {
+    "message": "Time Waste Tracker"
+  },
+  "scanning": {
+    "message": "Scanning..."
+  },
+  "select_category": {
+    "message": "Select Category"
+  },
+  "add_btn": {
+    "message": "Add"
+  },
+  "open_dashboard": {
+    "message": "📊 Open Dashboard"
+  },
+  "today_total": {
+    "message": "Today"
+  },
+  "week_avg": {
+    "message": "Week Avg"
+  },
+  "today_stats_title": {
+    "message": "Today's Stats"
+  },
+  "today_details_title": {
+    "message": "Today's Details"
+  },
+  "week_details_title": {
+    "message": "Weekly Details"
+  },
+  "reset_today": {
+    "message": "Reset Today"
+  },
+  "reset_week": {
+    "message": "Reset Week"
+  },
+  "waste_time": {
+    "message": "Waste Time"
+  },
+  "focus_time": {
+    "message": "Focus Time"
+  },
+  "uncategorized": {
+    "message": "Uncategorized"
+  }
+}

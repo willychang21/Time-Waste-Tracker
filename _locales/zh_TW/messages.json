@@ -1,0 +1,53 @@
+{
+  "appName": {
+    "message": "Time Waste Tracker"
+  },
+  "appDescription": {
+    "message": "追蹤使用者在自訂類別網域上花費的時間，支援自訂分類、圓餅圖統計和 CSV 匯出"
+  },
+  "popup_title": {
+    "message": "Time Waste Tracker"
+  },
+  "scanning": {
+    "message": "偵測中..."
+  },
+  "select_category": {
+    "message": "選擇類別"
+  },
+  "add_btn": {
+    "message": "新增"
+  },
+  "open_dashboard": {
+    "message": "📊 開啟儀表板"
+  },
+  "today_total": {
+    "message": "今日總計"
+  },
+  "week_avg": {
+    "message": "週平均"
+  },
+  "today_stats_title": {
+    "message": "今日類別統計"
+  },
+  "today_details_title": {
+    "message": "今日網域明細"
+  },
+  "week_details_title": {
+    "message": "本週每日明細"
+  },
+  "reset_today": {
+    "message": "重置今日"
+  },
+  "reset_week": {
+    "message": "重置本週"
+  },
+  "waste_time": {
+    "message": "浪費時間"
+  },
+  "focus_time": {
+    "message": "專注時間"
+  },
+  "uncategorized": {
+    "message": "未分類"
+  }
+}
