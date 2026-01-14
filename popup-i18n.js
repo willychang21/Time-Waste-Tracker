@@ -5,7 +5,7 @@
 
 const popupTranslations = {
   'en': {
-    popup_title: '⏱️ Time Waste Tracker',
+    popup_title: 'Time Waste Tracker',
     scanning: 'Scanning...',
     select_category: 'Select Category',
     add_btn: 'Add',
@@ -36,7 +36,7 @@ const popupTranslations = {
     day_names: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   },
   'zh-TW': {
-    popup_title: '⏱️ Time Waste Tracker',
+    popup_title: '時間去哪了',
     scanning: '偵測中...',
     select_category: '選擇類別',
     add_btn: '新增',

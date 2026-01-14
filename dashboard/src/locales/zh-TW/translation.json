@@ -1,7 +1,7 @@
 {
   "common": {
-    "app_name": "時間追蹤器",
-    "page_title": "時間追蹤器 - {{page}}",
+    "app_name": "時間去哪了",
+    "page_title": "時間去哪了 - {{page}}",
     "loading": "載入中...",
     "no_data": "無資料",
     "seconds": "秒",

@@ -1,12 +1,12 @@
 {
   "appName": {
-    "message": "Time Waste Tracker"
+    "message": "時間去哪了"
   },
   "appDescription": {
     "message": "追蹤使用者在自訂類別網域上花費的時間，支援自訂分類、圓餅圖統計和 CSV 匯出"
   },
   "popup_title": {
-    "message": "Time Waste Tracker"
+    "message": "時間去哪了"
   },
   "scanning": {
     "message": "偵測中..."

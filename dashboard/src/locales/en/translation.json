@@ -1,7 +1,7 @@
 {
   "common": {
-    "app_name": "Time Tracker",
-    "page_title": "Time Tracker - {{page}}",
+    "app_name": "Time Waste Tracker",
+    "page_title": "Time Waste Tracker - {{page}}",
     "loading": "Loading...",
     "no_data": "No Data",
     "seconds": "Seconds",

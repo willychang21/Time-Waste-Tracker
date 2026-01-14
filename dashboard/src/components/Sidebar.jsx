@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import logo from '../assets/logo.png';
 
 function Sidebar({ currentPage, onPageChange }) {
   const { t } = useTranslation();
@@ -40,7 +41,7 @@ function Sidebar({ currentPage, onPageChange }) {
           justifyContent: 'center',
           fontSize: '18px'
         }}>
-          ⏱️
+          <img src={logo} alt="Logo" style={{ width: '28px', height: '28px' }} />
         </div>
         <div>
           <div className="type-headline" style={{ color: 'var(--text-primary)', fontSize: '15px' }}>
