@@ -32,7 +32,7 @@
 ## 📂 Project Structure
 
 ```text
-StopWastingTime/
+TimeWasteTracker/
 ├── dashboard/               # React Dashboard (Vite Project)
 │   ├── src/
 │   │   ├── components/      # UI Components (Charts, Lists, Settings)
@@ -58,8 +58,8 @@ StopWastingTime/
 1.  **Clone the repository**
 
     ```bash
-    git clone https://github.com/yourusername/StopWastingTime.git
-    cd StopWastingTime
+    git clone https://github.com/yourusername/TimeWasteTracker.git
+    cd TimeWasteTracker
     ```
 
 2.  **Install dependencies and build the dashboard**
@@ -78,7 +78,7 @@ StopWastingTime/
     1. Open Chrome and navigate to `chrome://extensions/`.
     2. Enable **Developer mode** (toggle in the top right corner).
     3. Click **Load unpacked**.
-    4. Select the root directory of this project (`StopWastingTime`).
+    4. Select the root directory of this project (`TimeWasteTracker`).
 
 ## 📦 Build for Production
 
