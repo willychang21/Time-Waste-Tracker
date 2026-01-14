@@ -426,6 +426,15 @@ body {
   flex-shrink: 0;
 }
 
+.subdomain-count {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
 .domain-time {
   font-size: 14px;
   font-weight: 500;

@@ -109,26 +109,26 @@ async function updateCategory(id, updates) {
 
 /**
  * Delete Category (also clears domain assignments for this category)
- * @param {string} id - 類別 ID
+ * @param {string} id - Category ID
  * @returns {Promise<void>}
- * @throws {Error} 如果嘗試刪除預設類別
+ * @throws {Error} If attempting to delete a default category
  */
 async function deleteCategory(id) {
   const categories = await getCategories();
   const category = categories.find(c => c.id === id);
   
   if (!category) {
-    throw new Error('類別不存在');
+    throw new Error('Category not found');
   }
   
   if (category.isDefault) {
-    throw new Error('無法刪除預設類別');
+    throw new Error('Cannot delete default category');
   }
   
-  // 移除類別
+  // Remove category
   const filteredCategories = categories.filter(c => c.id !== id);
   
-  // 清除該類別下的所有網域分配
+  // Clear all domain assignments for this category
   const domainCategories = await getDomainCategories();
   const updatedDomainCategories = {};
   for (const [domain, categoryId] of Object.entries(domainCategories)) {
@@ -143,30 +143,30 @@ async function deleteCategory(id) {
   });
 }
 
-// ============ 網域-類別映射操作 ============
+// ============ Domain-Category Mapping Operations ============
 
-/**
- * 取得所有網域-類別映射
- * @returns {Promise<Object>} { domain: categoryId }
- */
+ /**
+  * Get all domain-category mappings
+  * @returns {Promise<Object>} { domain: categoryId }
+  */
 async function getDomainCategories() {
   const result = await chrome.storage.local.get('domainCategories');
   return result.domainCategories || {};
 }
 
-/**
- * 將網域分配到類別
- * @param {string} domain - 網域
- * @param {string} categoryId - 類別 ID
- * @returns {Promise<void>}
- * @throws {Error} 如果類別不存在
- */
+ /**
+  * Assign domain to category
+  * @param {string} domain - Domain
+  * @param {string} categoryId - Category ID
+  * @returns {Promise<void>}
+  * @throws {Error} If category not found
+  */
 async function assignDomainToCategory(domain, categoryId) {
   const categories = await getCategories();
   const category = categories.find(c => c.id === categoryId);
   
   if (!category) {
-    throw new Error('類別不存在');
+    throw new Error('Category not found');
   }
   
   const domainCategories = await getDomainCategories();
@@ -175,28 +175,40 @@ async function assignDomainToCategory(domain, categoryId) {
   await chrome.storage.local.set({ domainCategories });
 }
 
-/**
- * 取得網域的類別
- * @param {string} domain - 網域
- * @returns {Promise<Category|null>} 類別物件或 null
- */
+ /**
+  * Get domain category (supports subdomain inheritance)
+  * 1. Find exact match first
+  * 2. If not found, check main domain category (inheritance logic)
+  * @param {string} domain - Domain
+  * @returns {Promise<Category|null>} Category object or null
+  */
 async function getDomainCategory(domain) {
   const domainCategories = await getDomainCategories();
-  const categoryId = domainCategories[domain];
+  const categories = await getCategories();
+  
+  // 1. Find exact match first
+  let categoryId = domainCategories[domain];
+  
+  // 2. If no exact match, try inheriting main domain category
+  if (!categoryId && typeof getMainDomain === 'function') {
+    const mainDomain = getMainDomain(domain);
+    if (mainDomain && mainDomain !== domain) {
+      categoryId = domainCategories[mainDomain];
+    }
+  }
   
   if (!categoryId) {
     return null;
   }
   
-  const categories = await getCategories();
   return categories.find(c => c.id === categoryId) || null;
 }
 
-/**
- * 取得類別下的所有網域
- * @param {string} categoryId - 類別 ID
- * @returns {Promise<string[]>} 網域陣列
- */
+ /**
+  * Get all domains in category
+  * @param {string} categoryId - Category ID
+  * @returns {Promise<string[]>} Domain array
+  */
 async function getDomainsInCategory(categoryId) {
   const domainCategories = await getDomainCategories();
   const domains = [];
@@ -210,18 +222,18 @@ async function getDomainsInCategory(categoryId) {
   return domains;
 }
 
-/**
- * 從類別中移除網域
- * @param {string} domain - 網域
- * @returns {Promise<void>}
- */
+ /**
+  * Remove domain from category
+  * @param {string} domain - Domain
+  * @returns {Promise<void>}
+  */
 async function removeDomainFromCategory(domain) {
   const domainCategories = await getDomainCategories();
   delete domainCategories[domain];
   await chrome.storage.local.set({ domainCategories });
 }
 
-// ============ 匯出 ============
+// ============ Exports ============
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {

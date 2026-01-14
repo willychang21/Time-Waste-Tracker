@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatTime } from '../utils/chartConfig';
+import DomainAccordion from './DomainAccordion';
 
 /**
  * 類別明細 - 顯示每個類別內的網站清單和時間
@@ -76,36 +77,8 @@ function CategoryBreakdown({ stats, categories, loading }) {
               }}>{formatTime(totalSeconds)}</span>
             </div>
             
-            {/* Domain List - directly showing websites and times */}
-            <div style={{ padding: '8px 0' }}>
-              {domains.map((domain, i) => (
-                <div key={domain.domain} style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '10px', 
-                  padding: '8px 16px',
-                  transition: 'background-color 150ms'
-                }}>
-                  <img 
-                    src={`https://www.google.com/s2/favicons?domain=${domain.domain}&sz=32`} 
-                    style={{ width: '16px', height: '16px', borderRadius: '3px' }}
-                    alt=""
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                  />
-                  <span className="type-footnote" style={{ 
-                    flex: 1, 
-                    color: 'var(--text-primary)',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap'
-                  }}>{domain.domain}</span>
-                  <span className="type-caption" style={{ 
-                    color: 'var(--text-secondary)',
-                    fontWeight: 500 
-                  }}>{formatTime(domain.seconds)}</span>
-                </div>
-              ))}
-            </div>
+            {/* Domain List - using Accordion for grouped display */}
+            <DomainAccordion domains={domains} maxItems={8} />
             
             {/* Footer with count */}
             <div style={{ 

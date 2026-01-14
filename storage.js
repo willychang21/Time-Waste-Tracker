@@ -30,7 +30,7 @@ const DEFAULT_CATEGORIES = [
  */
 async function getStorageVersion() {
   const result = await chrome.storage.local.get('version');
-  return result.version || 1; // 預設為 V1
+  return result.version || 1; // Default to V1
 }
 
 /**
@@ -104,7 +104,7 @@ async function migrateV2ToV3() {
     });
     return true;
   } catch (error) {
-    console.error('V2 → V3 遷移失敗:', error);
+    console.error('V2 -> V3 Migration failed:', error);
     return false;
   }
 }

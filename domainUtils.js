@@ -142,12 +142,97 @@ function getFaviconUrl(domain) {
   return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(normalized)}&sz=32`;
 }
 
+/**
+ * Extract main domain from subdomain
+ * e.g., search.bilibili.com → bilibili.com
+ *       www.youtube.com → youtube.com
+ *       bilibili.com → bilibili.com
+ * @param {string} domain - Domain string
+ * @returns {string} Main domain
+ */
+function getMainDomain(domain) {
+  if (!domain || typeof domain !== 'string') {
+    return '';
+  }
+
+  const normalized = normalizeDomain(domain);
+  if (!normalized) {
+    return '';
+  }
+
+  const parts = normalized.split('.');
+  
+  // Handle special TLDs like .co.uk, .com.tw, etc.
+  const specialTlds = ['co.uk', 'com.tw', 'com.cn', 'co.jp', 'com.au', 'co.kr', 'com.br', 'com.hk'];
+  
+  for (const tld of specialTlds) {
+    if (normalized.endsWith('.' + tld)) {
+      const tldParts = tld.split('.').length;
+      if (parts.length > tldParts + 1) {
+        return parts.slice(-tldParts - 1).join('.');
+      }
+      return normalized;
+    }
+  }
+  
+  // Standard case: take last 2 parts (domain.tld)
+  if (parts.length > 2) {
+    return parts.slice(-2).join('.');
+  }
+  
+  return normalized;
+}
+
+/**
+ * Group domains by their main domain
+ * @param {Object} domainTimes - { domain: seconds }
+ * @returns {Object[]} Array of grouped domains
+ * Example output:
+ * [{
+ *   mainDomain: 'bilibili.com',
+ *   totalSeconds: 9000,
+ *   subdomains: [
+ *     { domain: 'bilibili.com', seconds: 6300 },
+ *     { domain: 'search.bilibili.com', seconds: 1800 },
+ *     { domain: 't.bilibili.com', seconds: 900 }
+ *   ]
+ * }]
+ */
+function groupDomainsByMain(domainTimes) {
+  const groups = {};
+  
+  for (const [domain, seconds] of Object.entries(domainTimes)) {
+    const mainDomain = getMainDomain(domain);
+    
+    if (!groups[mainDomain]) {
+      groups[mainDomain] = {
+        mainDomain,
+        totalSeconds: 0,
+        subdomains: []
+      };
+    }
+    
+    groups[mainDomain].totalSeconds += seconds;
+    groups[mainDomain].subdomains.push({ domain, seconds });
+  }
+  
+  // Sort subdomains by time (descending)
+  for (const group of Object.values(groups)) {
+    group.subdomains.sort((a, b) => b.seconds - a.seconds);
+  }
+  
+  // Convert to array and sort by total time (descending)
+  return Object.values(groups).sort((a, b) => b.totalSeconds - a.totalSeconds);
+}
+
 // Export for other modules
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     extractDomain,
     normalizeDomain,
     validateDomain,
-    getFaviconUrl
+    getFaviconUrl,
+    getMainDomain,
+    groupDomainsByMain
   };
 }

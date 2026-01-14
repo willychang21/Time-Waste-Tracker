@@ -16,14 +16,16 @@ i18n
       });
   }))
   .init({
-    fallbackLng: 'zh-TW',
+    fallbackLng: 'en',
     debug: false,
     interpolation: {
       escapeValue: false, // React handles escaping
     },
     detection: {
-      order: ['querystring', 'navigator', 'htmlTag'],
+      order: ['localStorage', 'querystring', 'navigator', 'htmlTag'],
       lookupQuerystring: 'lang',
+      lookupLocalStorage: 'i18nextLng',
+      caches: ['localStorage'], // Save language choice to localStorage
     }
   });
 

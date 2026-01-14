@@ -1,10 +1,10 @@
 /**
- * Statistics Calculator - 計算統計資料和百分比
+ * Statistics Calculator - Calculate statistics and percentages
  * Feature: time-waste-tracker-v2
  */
 
 /**
- * 計算所有網域的時間百分比
+ * Calculate time percentage for all domains
  * @param {Object} timeRecord - { domain: seconds }
  * @returns {Array<{domain: string, seconds: number, percentage: number}>}
  */
@@ -36,10 +36,10 @@ function calculateDomainPercentages(timeRecord) {
 }
 
 /**
- * 計算各類別的時間百分比
+ * Calculate time percentage for each category
  * @param {Object} timeRecord - { domain: seconds }
  * @param {Object} domainCategories - { domain: categoryId }
- * @param {Category[]} categories - 類別陣列
+ * @param {Category[]} categories - Category array
  * @returns {Array<{category: Category, seconds: number, percentage: number}>}
  */
 function calculateCategoryPercentages(timeRecord, domainCategories, categories) {
@@ -53,13 +53,13 @@ function calculateCategoryPercentages(timeRecord, domainCategories, categories) 
     return [];
   }
 
-  // 計算每個類別的總時間
+  // Calculate total time for each category
   const categoryTimes = {};
   for (const cat of categories) {
     categoryTimes[cat.id] = 0;
   }
 
-  // 累加每個網域的時間到對應類別
+  // Accumulate time of each domain to corresponding category
   for (const [domain, seconds] of Object.entries(timeRecord)) {
     const categoryId = domainCategories[domain];
     if (categoryId && categoryTimes.hasOwnProperty(categoryId)) {
@@ -67,10 +67,10 @@ function calculateCategoryPercentages(timeRecord, domainCategories, categories) 
     }
   }
 
-  // 計算總時間（只計算有分類的網域）
+  // Calculate total time (only count categorized domains)
   const totalSeconds = Object.values(categoryTimes).reduce((sum, s) => sum + s, 0);
 
-  // 產生結果
+  // Generate result
   return categories.map(category => ({
     category,
     seconds: categoryTimes[category.id] || 0,
@@ -81,9 +81,9 @@ function calculateCategoryPercentages(timeRecord, domainCategories, categories) 
 }
 
 /**
- * 計算單一類別內的網域百分比
+ * Calculate domain percentages within a single category
  * @param {Object} timeRecord - { domain: seconds }
- * @param {string} categoryId - 類別 ID
+ * @param {string} categoryId - Category ID
  * @param {Object} domainCategories - { domain: categoryId }
  * @returns {Array<{domain: string, seconds: number, percentage: number}>}
  */
@@ -98,7 +98,7 @@ function calculateCategoryDomainPercentages(timeRecord, categoryId, domainCatego
     return [];
   }
 
-  // 找出屬於該類別的網域
+  // Find domains belonging to this category
   const categoryDomains = [];
   for (const [domain, catId] of Object.entries(domainCategories)) {
     if (catId === categoryId && timeRecord.hasOwnProperty(domain)) {
@@ -113,10 +113,7 @@ function calculateCategoryDomainPercentages(timeRecord, categoryId, domainCatego
     return [];
   }
 
-  // 計算類別內總時間
-  const totalSeconds = categoryDomains.reduce((sum, d) => sum + d.seconds, 0);
-
-  // 計算百分比
+  // Calculate total time within category
   return categoryDomains.map(d => ({
     domain: d.domain,
     seconds: d.seconds,
@@ -126,7 +123,7 @@ function calculateCategoryDomainPercentages(timeRecord, categoryId, domainCatego
 
 
 /**
- * 取得日期 key (YYYY-MM-DD 格式)
+ * Get date key (YYYY-MM-DD format)
  * @param {Date} date
  * @returns {string}
  */
@@ -138,9 +135,9 @@ function getDateKey(date) {
 }
 
 /**
- * 聚合多個時間紀錄
- * @param {Object[]} records - 時間紀錄陣列 [{ date: string, record: { domain: seconds } }]
- * @returns {Object} 聚合後的時間紀錄 { domain: totalSeconds }
+ * Aggregate multiple time records
+ * @param {Object[]} records - Time records array [{ date: string, record: { domain: seconds } }]
+ * @returns {Object} Aggregated time record { domain: totalSeconds }
  */
 function aggregateTimeRecords(records) {
   if (!records || !Array.isArray(records)) {
@@ -166,25 +163,25 @@ function aggregateTimeRecords(records) {
 }
 
 /**
- * 取得日期範圍內的統計資料
- * @param {Date} startDate - 開始日期
- * @param {Date} endDate - 結束日期
- * @returns {Promise<Object>} 統計資料
+ * Get statistics for date range
+ * @param {Date} startDate - Start date
+ * @param {Date} endDate - End date
+ * @returns {Promise<Object>} Statistics data
  */
 async function getStatsForDateRange(startDate, endDate) {
-  // 取得所有時間紀錄
+  // Get all time records
   const result = await chrome.storage.local.get('timeRecords');
   const timeRecords = result.timeRecords || {};
 
-  // 取得開始和結束日期的 key
+  // Get start and end date keys
   const startKey = getDateKey(startDate);
   const endKey = getDateKey(endDate);
 
-  // 過濾日期範圍內的紀錄（使用字串比較，因為 YYYY-MM-DD 格式可以直接比較）
+  // Filter records within date range (use string comparison as YYYY-MM-DD format allows direct comparison)
   const filteredRecords = [];
   
   for (const [dateKey, record] of Object.entries(timeRecords)) {
-    // 使用字串比較來判斷日期範圍（YYYY-MM-DD 格式可以直接比較）
+    // Use string comparison to determine date range (YYYY-MM-DD format allows direct comparison)
     if (dateKey >= startKey && dateKey <= endKey) {
       filteredRecords.push({
         date: dateKey,
@@ -193,7 +190,7 @@ async function getStatsForDateRange(startDate, endDate) {
     }
   }
 
-  // 聚合紀錄
+  // Aggregate records
   const aggregatedRecord = aggregateTimeRecords(filteredRecords);
 
   return {
@@ -204,7 +201,7 @@ async function getStatsForDateRange(startDate, endDate) {
   };
 }
 
-// 匯出供其他模組使用
+// Export for other modules
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     calculateDomainPercentages,

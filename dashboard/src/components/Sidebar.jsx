@@ -44,7 +44,7 @@ function Sidebar({ currentPage, onPageChange }) {
         </div>
         <div>
           <div className="type-headline" style={{ color: 'var(--text-primary)', fontSize: '15px' }}>
-            Time Tracker
+            {t('common.app_name')}
           </div>
         </div>
       </div>
@@ -98,7 +98,7 @@ function Sidebar({ currentPage, onPageChange }) {
         borderTop: '1px solid rgba(0, 0, 0, 0.04)'
       }}>
         <span className="type-caption" style={{ color: 'var(--text-tertiary)' }}>
-          版本 1.0.0
+          {t('sidebar.version', { version: '1.0.0' })}
         </span>
       </div>
     </aside>

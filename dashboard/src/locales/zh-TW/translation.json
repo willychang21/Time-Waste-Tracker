@@ -1,5 +1,7 @@
 {
   "common": {
+    "app_name": "時間追蹤器",
+    "page_title": "時間追蹤器 - {{page}}",
     "loading": "載入中...",
     "no_data": "無資料",
     "seconds": "秒",
@@ -25,7 +27,8 @@
   "sidebar": {
     "dashboard": "儀表板",
     "analytics": "分析",
-    "settings": "設定"
+    "settings": "設定",
+    "version": "版本 {{version}}"
   },
   "dashboard": {
     "subtitle": "了解你的時間使用狀態",

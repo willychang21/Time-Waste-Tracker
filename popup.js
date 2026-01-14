@@ -1,9 +1,9 @@
 /**
- * Popup UI - 統計顯示邏輯
+ * Popup UI - Statistics display logic
  * Feature: time-waste-tracker-v2
  */
 
-// DOM 元素
+// DOM Elements
 let todayTotalEl;
 let weekAverageEl;
 let weekBreakdownEl;
@@ -15,7 +15,7 @@ let weekDetailsContent;
 let resetTodayBtn;
 let resetWeekBtn;
 
-// V2 新增 DOM 元素
+// V2 New DOM Elements
 let currentDomainEl;
 let domainFaviconEl;
 let categorySelectEl;
@@ -25,16 +25,18 @@ let openDashboardBtn;
 let categoryStatsEl;
 let categoryPieChartEl;
 
-// 當前偵測到的網域
+// Currently detected domain
 let detectedDomain = null;
 
-// 星期名稱
-const dayNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+// Day names - dynamically retrieved from i18n
+function getDayNamesLocal() {
+  return getDayNames();
+}
 
-// ============ 初始化 ============
+// ============ Initialization ============
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 取得 DOM 元素
+  // Get DOM elements
   todayTotalEl = document.getElementById('today-total');
   weekAverageEl = document.getElementById('week-average');
   weekBreakdownEl = document.getElementById('week-breakdown');
@@ -46,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
   resetTodayBtn = document.getElementById('reset-today');
   resetWeekBtn = document.getElementById('reset-week');
 
-  // V2 新增 DOM 元素
+  // V2 New DOM Elements
   currentDomainEl = document.getElementById('current-domain');
   domainFaviconEl = document.getElementById('domain-favicon');
   categorySelectEl = document.getElementById('category-select');
@@ -56,33 +58,36 @@ document.addEventListener('DOMContentLoaded', () => {
   categoryStatsEl = document.getElementById('category-stats');
   categoryPieChartEl = document.getElementById('category-pie-chart');
 
-  // 綁定事件
+  // Bind events
   toggleTodayDetailsBtn.addEventListener('click', () => toggleDetails('today'));
   toggleWeekDetailsBtn.addEventListener('click', () => toggleDetails('week'));
   resetTodayBtn.addEventListener('click', handleResetToday);
   resetWeekBtn.addEventListener('click', handleResetWeek);
 
-  // V2 新增事件
+  // V2 New events
   quickAddBtn.addEventListener('click', handleQuickAdd);
   openDashboardBtn.addEventListener('click', openDashboard);
 
-  // 初始化 V2 功能
+  // Initialize V2 features
   detectCurrentDomain();
   loadCategories();
   
-  // 載入並快取類別資料
+  // Load and cache category data
   loadCachedCategoryData();
   
-  // 載入統計資料
+  // Load statistics
   loadStatistics();
 
-  // 執行 i18n 翻譯
-  localizePage();
+  // Initialize i18n language (read Dashboard settings from localStorage)
+  initLanguage();
 
-  // 設定定時刷新 (每 1 秒)
+  // Execute i18n translation
+  applyTranslations();
+
+  // Set interval refresh (every 1 second)
   setInterval(loadStatistics, 1000);
 
-  // 監聽 Storage 變更
+  // Listen for Storage changes
   chrome.storage.onChanged.addListener((changes, namespace) => {
     if (namespace === 'local') {
       if (changes.timeRecords) {
@@ -98,11 +103,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// ============ V2 新增功能 ============
+// ============ V2 New features ============
 
-/**
- * 偵測當前 tab 的網域
- */
+ /**
+  * Detect current tab domain
+  */
 async function detectCurrentDomain() {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -116,29 +121,29 @@ async function detectCurrentDomain() {
         domainFaviconEl.src = getFaviconUrl(domain);
         domainFaviconEl.style.display = 'block';
         
-        // 更新網域狀態
+        // Update domain status
         await updateDomainStatus();
       } else {
-        currentDomainEl.textContent = '無法偵測網域';
+        currentDomainEl.textContent = t('no_domain');
         domainFaviconEl.style.display = 'none';
         detectedDomain = null;
       }
     } else {
-      currentDomainEl.textContent = '無法偵測網域';
+      currentDomainEl.textContent = t('no_domain');
       domainFaviconEl.style.display = 'none';
       detectedDomain = null;
     }
   } catch (error) {
     console.error('偵測網域失敗:', error);
-    currentDomainEl.textContent = '偵測失敗';
+    currentDomainEl.textContent = t('detect_failed');
     domainFaviconEl.style.display = 'none';
     detectedDomain = null;
   }
 }
 
-/**
- * 更新網域狀態顯示（是否已分類）
- */
+ /**
+  * Update domain status display (whether categorized)
+  */
 async function updateDomainStatus() {
   if (!detectedDomain) {
     domainStatusEl.textContent = '';
@@ -150,14 +155,14 @@ async function updateDomainStatus() {
     const category = await getDomainCategory(detectedDomain);
     
     if (category) {
-      domainStatusEl.textContent = `已分類: ${category.name}`;
+      domainStatusEl.textContent = `${t('categorized')}: ${category.name}`;
       domainStatusEl.className = 'domain-status categorized';
       domainStatusEl.style.color = category.color;
       
-      // 預選當前類別
+      // Pre-select current category
       categorySelectEl.value = category.id;
     } else {
-      domainStatusEl.textContent = '尚未分類';
+      domainStatusEl.textContent = t('not_categorized');
       domainStatusEl.className = 'domain-status uncategorized';
       categorySelectEl.value = '';
     }
@@ -167,17 +172,17 @@ async function updateDomainStatus() {
   }
 }
 
-/**
- * 載入類別選項到下拉選單
- */
+ /**
+  * Load category options into dropdown
+  */
 async function loadCategories() {
   try {
     const categories = await getCategories();
     
-    // 清空現有選項（保留預設選項）
-    categorySelectEl.innerHTML = '<option value="">選擇類別</option>';
+    // Clear existing options (keep default option)
+    categorySelectEl.innerHTML = `<option value="">${t('select_category')}</option>`;
     
-    // 新增類別選項
+    // Add category options
     categories.forEach(category => {
       const option = document.createElement('option');
       option.value = category.id;
@@ -190,18 +195,18 @@ async function loadCategories() {
   }
 }
 
-/**
- * 處理快速新增網域到類別
- */
+ /**
+  * Handle quick add domain to category
+  */
 async function handleQuickAdd() {
   if (!detectedDomain) {
-    showStatus('無法偵測到網域', 'error');
+    showStatus(t('no_domain'), 'error');
     return;
   }
 
   const categoryId = categorySelectEl.value;
   if (!categoryId) {
-    showStatus('請選擇類別', 'error');
+    showStatus(t('please_select_category'), 'error');
     return;
   }
 
@@ -211,38 +216,38 @@ async function handleQuickAdd() {
     const categories = await getCategories();
     const category = categories.find(c => c.id === categoryId);
     
-    showStatus(`已將 ${detectedDomain} 加入「${category.name}」`, 'success');
+    showStatus(t('added_to', { domain: detectedDomain, category: category.name }), 'success');
     await updateDomainStatus();
     await loadStatistics();
   } catch (error) {
     console.error('新增網域失敗:', error);
-    showStatus('新增失敗: ' + error.message, 'error');
+    showStatus(t('add_failed') + ': ' + error.message, 'error');
   }
 }
 
-/**
- * 顯示狀態訊息
- * @param {string} message
- * @param {string} type - 'success' 或 'error'
- */
+ /**
+  * Show status message
+  * @param {string} message
+  * @param {string} type - 'success' or 'error'
+  */
 function showStatus(message, type) {
   domainStatusEl.textContent = message;
   domainStatusEl.className = `domain-status ${type}`;
   
-  // 3 秒後恢復原狀態
+  // Restore original state after 3 seconds
   setTimeout(() => {
     updateDomainStatus();
   }, 3000);
 }
 
-/**
- * 開啟儀表板
- */
+ /**
+  * Open dashboard
+  */
 function openDashboard() {
   chrome.tabs.create({ url: 'dashboard.html#settings' });
 }
 
-// 快取上次的資料，用於比較是否需要更新
+// Cache previous data for comparison to determine if update is needed
 let lastTodayTotal = null;
 let lastWeekAverage = null;
 let lastCategoryTimes = null;
@@ -250,23 +255,23 @@ let lastPieDataStr = null;
 let lastDomainBreakdownStr = null;
 let lastWeekBreakdownStr = null;
 
-// 快取類別和網域類別映射（避免每次渲染都重新讀取）
+// Cache category and domain-category mapping (avoid re-reading every render)
 let cachedCategories = null;
 let cachedDomainCategories = null;
 
-/**
- * 載入並快取類別資料
- */
+ /**
+  * Load and cache category data
+  */
 async function loadCachedCategoryData() {
   cachedCategories = await getCategories();
   cachedDomainCategories = await getDomainCategories();
 }
 
-// ============ 資料載入 ============
+// ============ Data Loading ============
 
-/**
- * 載入統計資料（優化版本，避免閃爍）
- */
+ /**
+  * Load statistics (optimized version, avoid flickering)
+  */
 async function loadStatistics() {
   try {
     const todayRecord = await getTodayRecord();
@@ -275,7 +280,7 @@ async function loadStatistics() {
     const todayTotal = calculateTodayTotal(todayRecord);
     const weekAverage = calculateWeekAverage(weekRecords);
 
-    // 只在數值變化時更新 DOM（避免閃爍）
+    // Update DOM only when values change (avoid flickering)
     if (lastTodayTotal !== todayTotal) {
       todayTotalEl.textContent = formatTime(todayTotal);
       lastTodayTotal = todayTotal;
@@ -286,7 +291,7 @@ async function loadStatistics() {
       lastWeekAverage = weekAverage;
     }
     
-    // 週明細和網域明細只在展開時更新（同步渲染，避免閃爍）
+    // Update weekly and domain details only when expanded (synchronous render, avoid flickering)
     if (weekDetailsContent.classList.contains('expanded')) {
       renderWeekBreakdown(weekRecords);
     }
@@ -295,43 +300,43 @@ async function loadStatistics() {
       renderDomainBreakdown(todayRecord);
     }
     
-    // V2: 渲染類別統計（同步渲染，避免閃爍）
+    // V2: Render category stats (synchronous render, avoid flickering)
     renderCategoryStatsOptimized(todayRecord);
   } catch (error) {
     console.error('載入統計資料失敗:', error);
   }
 }
 
-// ============ 渲染函數 ============
+// ============ Render Functions ============
 
-/**
- * 渲染今日總計
- * @param {number} seconds
- */
+ /**
+  * Render today's total
+  * @param {number} seconds
+  */
 function renderTodayTotal(seconds) {
   todayTotalEl.textContent = formatTime(seconds);
 }
 
-/**
- * 渲染週平均
- * @param {number} seconds
- */
+ /**
+  * Render week average
+  * @param {number} seconds
+  */
 function renderWeekAverage(seconds) {
   weekAverageEl.textContent = formatTime(seconds);
 }
 
-/**
- * 渲染本週每日明細（優化版本，避免閃爍）
- * @param {Object[]} records
- */
+ /**
+  * Render weekly breakdown (optimized version, avoid flickering)
+  * @param {Object[]} records
+  */
 function renderWeekBreakdown(records) {
-  // 計算新的資料字串用於比較
+  // Calculate new data string for comparison
   const newDataStr = JSON.stringify(records.map(r => ({
     date: r.date,
     total: calculateTodayTotal(r.record)
   })));
   
-  // 如果資料沒變，不更新 DOM
+  // If data hasn't changed, do not update DOM
   if (newDataStr === lastWeekBreakdownStr) {
     return;
   }
@@ -340,13 +345,15 @@ function renderWeekBreakdown(records) {
   weekBreakdownEl.innerHTML = '';
 
   if (records.length === 0) {
-    weekBreakdownEl.innerHTML = '<div class="no-data">本週尚無紀錄</div>';
+    weekBreakdownEl.innerHTML = `<div class="no-data">${t('no_record_week')}</div>`;
     return;
   }
 
+  const dayNamesArr = getDayNamesLocal();
+
   records.forEach(dayData => {
     const date = new Date(dayData.date);
-    const dayName = dayNames[date.getDay()];
+    const dayName = dayNamesArr[date.getDay()];
     const total = calculateTodayTotal(dayData.record);
 
     const dayItem = document.createElement('div');
@@ -360,11 +367,11 @@ function renderWeekBreakdown(records) {
   });
 }
 
-/**
- * 正規化網域（移除 www. 前綴，統一小寫）
- * @param {string} domain - 網域字串
- * @returns {string} 正規化後的網域
- */
+ /**
+  * Normalize domain (remove www. prefix, unify lowercase)
+  * @param {string} domain - Domain string
+  * @returns {string} Normalized domain
+  */
 function normalizeDomainForDisplay(domain) {
   if (!domain || typeof domain !== 'string') {
     return '';
@@ -376,13 +383,13 @@ function normalizeDomainForDisplay(domain) {
   return normalized;
 }
 
-// 使用 storage.js 中的 isSpecialDomain 函數（已在全域範圍內可用）
+// Use isSpecialDomain function from storage.js (available globally)
 
-/**
- * 取得時間紀錄值（支援 V2 和 V3 格式）
- * @param {number|Object} value - V2 或 V3 格式的時間值
- * @returns {number} 總秒數
- */
+ /**
+  * Get time record value (supports V2 and V3 formats)
+  * @param {number|Object} value - V2 or V3 format time value
+  * @returns {number} Total seconds
+  */
 function getTimeRecordValuePopup(value) {
   if (typeof value === 'number') {
     return value;
@@ -392,43 +399,42 @@ function getTimeRecordValuePopup(value) {
   return 0;
 }
 
-/**
- * 聚合相同正規化網域的時間
- * 支援 V2 和 V3 格式
- * @param {Object} record - 原始紀錄 { domain: seconds } 或 { domain: { total, hourly } }
- * @returns {Object} 聚合後的紀錄 { normalizedDomain: seconds }
- */
+ /**
+  * Aggregate time for same normalized domains
+  * Supports V2 and V3 formats
+  * @param {Object} record - Original record { domain: seconds } or { domain: { total, hourly } }
+  * @returns {Object} Aggregated record { normalizedDomain: seconds }
+  */
 function aggregateDomainTimes(record) {
   const aggregated = {};
   for (const domain of Object.keys(record)) {
     const normalized = normalizeDomainForDisplay(domain);
-    // 過濾掉特殊網域（使用 storage.js 中的 isSpecialDomain）
+    // Filter out special domains (use isSpecialDomain from storage.js)
     if (isSpecialDomain(normalized)) continue;
     if (!aggregated[normalized]) {
       aggregated[normalized] = 0;
     }
-    // 支援 V2 (number) 和 V3 ({ total, hourly }) 格式
+    // Support V2 (number) and V3 ({ total, hourly }) formats
     aggregated[normalized] += getTimeRecordValuePopup(record[domain]);
   }
   return aggregated;
 }
 
-/**
- * 渲染今日各網域明細（含 Favicon，優化版本避免閃爍）
- * @param {Object} record - 今日紀錄 { domain: seconds }
- */
+ /**
+  * Render today's domain breakdown (grouped version)
+  * @param {Object} record - Today's record { domain: seconds }
+  */
 function renderDomainBreakdown(record) {
-  // 聚合相同網域的時間（處理 www.youtube.com 和 youtube.com 合併）
+  // Aggregate time for same domains (handle merging of www.youtube.com and youtube.com)
   const aggregatedRecord = aggregateDomainTimes(record);
   
-  // 計算新的資料字串用於比較
-  const newDataStr = JSON.stringify(
-    Object.entries(aggregatedRecord)
-      .sort((a, b) => b[1] - a[1])
-      .map(([d, s]) => ({ d, s }))
-  );
+  // Group domains
+  const groupedDomains = groupDomainsByMainPopup(aggregatedRecord);
   
-  // 如果資料沒變，不更新 DOM
+  // Calculate new data string for comparison
+  const newDataStr = JSON.stringify(groupedDomains.map(g => ({ m: g.mainDomain, t: g.totalSeconds })));
+  
+  // If data hasn't changed, do not update DOM
   if (newDataStr === lastDomainBreakdownStr) {
     return;
   }
@@ -436,24 +442,18 @@ function renderDomainBreakdown(record) {
 
   domainBreakdownEl.innerHTML = '';
 
-  const domains = Object.keys(aggregatedRecord);
-  
-  if (domains.length === 0) {
-    domainBreakdownEl.innerHTML = '<div class="no-data">今日尚無追蹤紀錄</div>';
+  if (groupedDomains.length === 0) {
+    domainBreakdownEl.innerHTML = `<div class="no-data">${t('no_record_today')}</div>`;
     return;
   }
 
-  // 按時間排序（由多到少）
-  const sortedDomains = domains.sort((a, b) => aggregatedRecord[b] - aggregatedRecord[a]);
-
-  // 使用快取的類別資料（避免 async 操作導致閃爍）
+  // Use cached category data (avoid async operations causing flickering)
   const domainCategories = cachedDomainCategories || {};
   const categories = cachedCategories || [];
 
-  sortedDomains.forEach(domain => {
-    const seconds = aggregatedRecord[domain];
-    // 嘗試用正規化後的網域找類別
-    const categoryId = domainCategories[domain] || domainCategories['www.' + domain];
+  groupedDomains.forEach(group => {
+    // Try to find category for main domain (or inherited category)
+    const categoryId = domainCategories[group.mainDomain] || domainCategories['www.' + group.mainDomain];
     const category = categories.find(c => c.id === categoryId);
     
     const domainItem = document.createElement('div');
@@ -463,62 +463,124 @@ function renderDomainBreakdown(record) {
       ? `<span class="category-badge" style="background-color: ${category.color}">${category.name}</span>`
       : '';
     
+    // If multiple subdomains, show count badge
+    const subCountBadge = group.subdomains.length > 1
+      ? `<span class="subdomain-count">${group.subdomains.length}</span>`
+      : '';
+    
     domainItem.innerHTML = `
       <div class="domain-info">
-        <img src="${getFaviconUrl(domain)}" class="domain-item-favicon" alt="" />
-        <span class="domain-name" title="${domain}">${domain}</span>
+        <img src="${getFaviconUrl(group.mainDomain)}" class="domain-item-favicon" alt="" />
+        <span class="domain-name" title="${group.subdomains.map(s => s.domain).join('\n')}">${group.mainDomain}</span>
+        ${subCountBadge}
         ${categoryBadge}
       </div>
-      <span class="domain-time">${formatTime(seconds)}</span>
+      <span class="domain-time">${formatTime(group.totalSeconds)}</span>
     `;
     domainBreakdownEl.appendChild(domainItem);
   });
 }
 
-/**
- * 渲染類別統計（優化版本，避免閃爍）
- * @param {Object} record - 今日紀錄 { domain: seconds }
- */
+ /**
+  * Group domains (Popup version)
+  */
+function groupDomainsByMainPopup(domainTimes) {
+  const groups = {};
+  
+  for (const [domain, seconds] of Object.entries(domainTimes)) {
+    const mainDomain = getMainDomainPopup(domain);
+    
+    if (!groups[mainDomain]) {
+      groups[mainDomain] = {
+        mainDomain,
+        totalSeconds: 0,
+        subdomains: []
+      };
+    }
+    
+    groups[mainDomain].totalSeconds += seconds;
+    groups[mainDomain].subdomains.push({ domain, seconds });
+  }
+  
+  // Sort by total time (descending)
+  return Object.values(groups).sort((a, b) => b.totalSeconds - a.totalSeconds);
+}
+
+ /**
+  * Extract main domain (Popup version)
+  */
+function getMainDomainPopup(domain) {
+  if (!domain || typeof domain !== 'string') return '';
+  
+  let normalized = domain.trim().toLowerCase();
+  if (normalized.startsWith('www.')) {
+    normalized = normalized.substring(4);
+  }
+  
+  const parts = normalized.split('.');
+  const specialTlds = ['co.uk', 'com.tw', 'com.cn', 'co.jp', 'com.au', 'co.kr', 'com.br', 'com.hk'];
+  
+  for (const tld of specialTlds) {
+    if (normalized.endsWith('.' + tld)) {
+      const tldParts = tld.split('.').length;
+      if (parts.length > tldParts + 1) {
+        return parts.slice(-tldParts - 1).join('.');
+      }
+      return normalized;
+    }
+  }
+  
+  if (parts.length > 2) {
+    return parts.slice(-2).join('.');
+  }
+  
+  return normalized;
+}
+
+ /**
+  * Render category stats (optimized version, avoid flickering)
+  * @param {Object} record - Today's record { domain: seconds }
+  */
 function renderCategoryStatsOptimized(record) {
   const domains = Object.keys(record);
   
   if (domains.length === 0) {
     if (!categoryStatsEl.querySelector('.no-data')) {
-      categoryStatsEl.innerHTML = '<div class="no-data">今日尚無追蹤紀錄</div>';
+      categoryStatsEl.innerHTML = `<div class="no-data">${t('no_record_today')}</div>`;
     }
     if (categoryPieChartEl && !categoryPieChartEl.querySelector('.no-data')) {
-      categoryPieChartEl.innerHTML = '<div class="no-data">無資料</div>';
+      categoryPieChartEl.innerHTML = `<div class="no-data">${t('no_data')}</div>`;
     }
     lastCategoryTimes = null;
     lastPieDataStr = null;
     return;
   }
 
-  // 使用快取的類別資料（避免 async 操作導致閃爍）
+  // Use cached category data (avoid async operations causing flickering)
   const domainCategories = cachedDomainCategories || {};
   let categories = cachedCategories || [];
   
   if (categories.length === 0) {
-    return; // 等待類別資料載入
+    return; // Wait for category data loading
   }
   
-  // 確保「未分類」類別存在
+  // Ensure "Uncategorized" category exists
   if (!categories.find(c => c.id === 'uncategorized')) {
-    categories = [...categories, { id: 'uncategorized', name: '未分類', color: '#95a5a6', isDefault: true }];
+    categories = [...categories, { id: 'uncategorized', name: t('uncategorized'), color: '#95a5a6', isDefault: true }];
   }
   
-  // 計算各類別的時間（使用正規化網域來匹配類別）
+  // Calculate time for each category (use normalized domain to match category)
   const categoryTimes = {};
   let totalTime = 0;
   
   for (const domain of domains) {
     const seconds = record[domain];
     const normalizedDomain = normalizeDomainForDisplay(domain);
-    // 嘗試用原始網域或正規化網域找類別
+    // Try to find category using original or normalized domain
     const categoryId = domainCategories[domain] || 
                        domainCategories[normalizedDomain] || 
                        domainCategories['www.' + normalizedDomain] ||
-                       'uncategorized'; // 未分類網域歸入 uncategorized
+                       'uncategorized'; // Uncategorized domains go to uncategorized
     
     if (!categoryTimes[categoryId]) {
       categoryTimes[categoryId] = 0;
@@ -527,16 +589,16 @@ function renderCategoryStatsOptimized(record) {
     totalTime += seconds;
   }
     
-    // 檢查類別結構是否改變（需要重建 DOM）
+    // Check if category structure changed (need to rebuild DOM)
     const categoryKeys = Object.keys(categoryTimes).sort().join(',');
     const lastCategoryKeys = lastCategoryTimes ? Object.keys(lastCategoryTimes).sort().join(',') : '';
     const structureChanged = categoryKeys !== lastCategoryKeys;
     
-    // 準備圓餅圖資料
+    // Prepare pie chart data
     const pieData = [];
     
     if (structureChanged || categoryStatsEl.children.length === 0 || categoryStatsEl.querySelector('.no-data')) {
-      // 結構改變，需要重建 DOM
+      // Structure changed, need to rebuild DOM
       categoryStatsEl.innerHTML = '';
       
       categories.forEach(category => {
@@ -566,7 +628,7 @@ function renderCategoryStatsOptimized(record) {
         }
       });
     } else {
-      // 結構沒變，只更新數值（不重建 DOM，避免閃爍）
+      // Structure unchanged, only update values (do not rebuild DOM, avoid flickering)
       categories.forEach(category => {
         const time = categoryTimes[category.id] || 0;
         if (time > 0) {
@@ -592,12 +654,12 @@ function renderCategoryStatsOptimized(record) {
     
     lastCategoryTimes = { ...categoryTimes };
     
-    // 如果沒有任何類別有時間
+    // If no category has time
     if (categoryStatsEl.children.length === 0) {
-      categoryStatsEl.innerHTML = '<div class="no-data">尚無類別統計</div>';
+      categoryStatsEl.innerHTML = `<div class="no-data">${t('no_category_stats')}</div>`;
     }
     
-    // 渲染圓餅圖（只在資料改變時更新）
+    // Render pie chart (update only when data changes)
     if (categoryPieChartEl && pieData.length > 0) {
       const newPieDataStr = JSON.stringify(pieData.map(d => ({ p: d.percentage.toFixed(1), c: d.color })));
       if (newPieDataStr !== lastPieDataStr) {
@@ -605,15 +667,15 @@ function renderCategoryStatsOptimized(record) {
         lastPieDataStr = newPieDataStr;
       }
     } else if (categoryPieChartEl && !categoryPieChartEl.querySelector('.no-data')) {
-      categoryPieChartEl.innerHTML = '<div class="no-data">無資料</div>';
+      categoryPieChartEl.innerHTML = `<div class="no-data">${t('no_data')}</div>`;
       lastPieDataStr = null;
     }
 }
 
-/**
- * 渲染 SVG 圓餅圖
- * @param {Array} data - [{ name, color, percentage, time }]
- */
+ /**
+  * Render SVG pie chart
+  * @param {Array} data - [{ name, color, percentage, time }]
+  */
 function renderPieChart(data) {
   if (!categoryPieChartEl || data.length === 0) return;
   
@@ -621,14 +683,14 @@ function renderPieChart(data) {
   const center = size / 2;
   const radius = 45;
   
-  let currentAngle = -90; // 從頂部開始
+  let currentAngle = -90; // Start from top
   let paths = '';
   
   data.forEach((item, index) => {
     const angle = (item.percentage / 100) * 360;
     const endAngle = currentAngle + angle;
     
-    // 計算弧線路徑
+    // Calculate arc path
     const startRad = (currentAngle * Math.PI) / 180;
     const endRad = (endAngle * Math.PI) / 180;
     
@@ -639,7 +701,7 @@ function renderPieChart(data) {
     
     const largeArc = angle > 180 ? 1 : 0;
     
-    // 如果只有一個類別，畫完整圓
+    // If only one category, draw full circle
     if (data.length === 1) {
       paths += `<circle cx="${center}" cy="${center}" r="${radius}" fill="${item.color}" />`;
     } else {
@@ -649,7 +711,7 @@ function renderPieChart(data) {
     currentAngle = endAngle;
   });
   
-  // 中心圓（甜甜圈效果）
+  // Center circle (donut effect)
   const innerRadius = 25;
   
   categoryPieChartEl.innerHTML = `
@@ -660,17 +722,17 @@ function renderPieChart(data) {
   `;
 }
 
-// ============ 互動處理 ============
+// ============ Interaction handling ============
 
-/**
- * 展開/收合詳細資訊
- * @param {string} type - 'today' 或 'week'
- */
+ /**
+  * Expand/Collapse details
+  * @param {string} type - 'today' or 'week'
+  */
 async function toggleDetails(type) {
   if (type === 'today') {
     toggleTodayDetailsBtn.classList.toggle('expanded');
     todayDetailsContent.classList.toggle('expanded');
-    // 展開時載入資料
+    // Load data when expanded
     if (todayDetailsContent.classList.contains('expanded')) {
       const todayRecord = await getTodayRecord();
       renderDomainBreakdown(todayRecord);
@@ -678,7 +740,7 @@ async function toggleDetails(type) {
   } else if (type === 'week') {
     toggleWeekDetailsBtn.classList.toggle('expanded');
     weekDetailsContent.classList.toggle('expanded');
-    // 展開時載入資料
+    // Load data when expanded
     if (weekDetailsContent.classList.contains('expanded')) {
       const weekRecords = await getWeekRecords();
       renderWeekBreakdown(weekRecords);
@@ -686,37 +748,28 @@ async function toggleDetails(type) {
   }
 }
 
-/**
- * 處理重置今日
- */
+ /**
+  * Handle reset today
+  */
 async function handleResetToday() {
-  if (confirm('確定要重置今日的追蹤紀錄嗎？')) {
+  if (confirm(t('confirm_reset_today'))) {
     await resetToday();
     await loadStatistics();
   }
 }
 
-/**
- * 處理重置本週
- */
+ /**
+  * Handle reset week
+  */
 async function handleResetWeek() {
-  if (confirm('確定要重置本週的所有追蹤紀錄嗎？')) {
+  if (confirm(t('confirm_reset_week'))) {
     await resetWeek();
     await loadStatistics();
   }
 }
 
-// i18n Localization
+// i18n Localization - now handled by popup-i18n.js
+// Keep this function for backward compatibility
 function localizePage() {
-  document.querySelectorAll('[data-i18n]').forEach(element => {
-    const key = element.getAttribute('data-i18n');
-    const message = chrome.i18n.getMessage(key);
-    if (message) {
-      if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
-        element.placeholder = message;
-      } else {
-        element.textContent = message;
-      }
-    }
-  });
+  applyTranslations();
 }

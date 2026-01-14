@@ -1,24 +1,24 @@
 /**
- * CSV Exporter - 處理 CSV 匯出功能
+ * CSV Exporter - Handle CSV export functionality
  * Feature: time-waste-tracker-v2
  * 
  * Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6
  */
 
 /**
- * UTF-8 BOM 字元，用於 Excel 相容性
+ * UTF-8 BOM character, used for Excel compatibility
  */
 const UTF8_BOM = '\uFEFF';
 
 /**
- * CSV 欄位標題
+ * CSV Column Headers
  */
 const CSV_HEADERS = ['日期', '網域', '類別', '時間(秒)', '時間(格式化)'];
 
 /**
- * 格式化時間顯示
- * @param {number} seconds - 秒數
- * @returns {string} 格式化字串 (如 "2h 30m 15s" 或 "45m 30s")
+ * Format time display
+ * @param {number} seconds - Seconds
+ * @returns {string} Formatted string (e.g. "2h 30m 15s" or "45m 30s")
  */
 function formatTimeForCSV(seconds) {
   if (!seconds || seconds < 0) {
@@ -44,9 +44,9 @@ function formatTimeForCSV(seconds) {
 }
 
 /**
- * 轉義 CSV 欄位值（處理逗號、引號、換行）
- * @param {string} value - 欄位值
- * @returns {string} 轉義後的值
+ * Escape CSV field (handle commas, quotes, newlines)
+ * @param {string} value - Field value
+ * @returns {string} Escaped value
  */
 function escapeCSVField(value) {
   if (value === null || value === undefined) {
@@ -55,7 +55,7 @@ function escapeCSVField(value) {
   
   const stringValue = String(value);
   
-  // 如果包含逗號、引號或換行，需要用引號包裹並轉義內部引號
+  // If contains comma, quote or newline, wrap in quotes and escape internal quotes
   if (stringValue.includes(',') || stringValue.includes('"') || stringValue.includes('\n') || stringValue.includes('\r')) {
     return `"${stringValue.replace(/"/g, '""')}"`;
   }
@@ -64,7 +64,7 @@ function escapeCSVField(value) {
 }
 
 /**
- * 取得日期 key (YYYY-MM-DD 格式)
+ * Get date key (YYYY-MM-DD format)
  * @param {Date} date
  * @returns {string}
  */
@@ -76,19 +76,19 @@ function getDateKey(date) {
 }
 
 /**
- * 產生 CSV 內容
- * @param {Object} data - 匯出資料
- * @param {Object} data.timeRecords - 時間紀錄 { date: { domain: seconds } }
- * @param {Object} data.domainCategories - 網域類別映射 { domain: categoryId }
- * @param {Category[]} data.categories - 類別陣列
- * @param {Date} startDate - 開始日期
- * @param {Date} endDate - 結束日期
- * @returns {string} CSV 字串（含 UTF-8 BOM）
+ * Generate CSV content
+ * @param {Object} data - Export data
+ * @param {Object} data.timeRecords - Time records { date: { domain: seconds } }
+ * @param {Object} data.domainCategories - Domain category mapping { domain: categoryId }
+ * @param {Category[]} data.categories - Category array
+ * @param {Date} startDate - Start date
+ * @param {Date} endDate - End date
+ * @returns {string} CSV string (including UTF-8 BOM)
  */
 function generateCSV(data, startDate, endDate) {
   const { timeRecords, domainCategories, categories } = data || {};
   
-  // 建立類別 ID 到名稱的映射
+  // Create Category ID to Name mapping
   const categoryMap = {};
   if (categories && Array.isArray(categories)) {
     for (const cat of categories) {
@@ -96,19 +96,19 @@ function generateCSV(data, startDate, endDate) {
     }
   }
   
-  // 取得日期範圍的 key
+  // Get date range keys
   const startKey = getDateKey(startDate);
   const endKey = getDateKey(endDate);
   
-  // 收集所有資料列
+  // Collect all data rows
   const rows = [];
   
-  // 加入標題列
+  // Add header row
   rows.push(CSV_HEADERS.map(escapeCSVField).join(','));
   
-  // 處理時間紀錄
+  // Process time records
   if (timeRecords && typeof timeRecords === 'object') {
-    // 取得並排序日期
+    // Get and sort dates
     const sortedDates = Object.keys(timeRecords)
       .filter(dateKey => dateKey >= startKey && dateKey <= endKey)
       .sort();
@@ -117,7 +117,7 @@ function generateCSV(data, startDate, endDate) {
       const dayRecord = timeRecords[dateKey];
       
       if (dayRecord && typeof dayRecord === 'object') {
-        // 取得並排序網域
+        // Get and sort domains
         const sortedDomains = Object.keys(dayRecord).sort();
         
         for (const domain of sortedDomains) {
@@ -140,15 +140,15 @@ function generateCSV(data, startDate, endDate) {
     }
   }
   
-  // 加入 UTF-8 BOM 並組合所有列
+  // Add UTF-8 BOM and combine all rows
   return UTF8_BOM + rows.join('\n');
 }
 
 /**
- * 產生 CSV 檔名
- * @param {Date} startDate - 開始日期
- * @param {Date} endDate - 結束日期
- * @returns {string} 檔名
+ * Generate CSV filename
+ * @param {Date} startDate - Start date
+ * @param {Date} endDate - End date
+ * @returns {string} Filename
  */
 function generateFilename(startDate, endDate) {
   const startKey = getDateKey(startDate);
@@ -157,33 +157,33 @@ function generateFilename(startDate, endDate) {
 }
 
 /**
- * 觸發 CSV 下載
- * @param {string} csvContent - CSV 內容
- * @param {Date} startDate - 開始日期
- * @param {Date} endDate - 結束日期
+ * Trigger CSV download
+ * @param {string} csvContent - CSV content
+ * @param {Date} startDate - Start date
+ * @param {Date} endDate - End date
  */
 function downloadCSV(csvContent, startDate, endDate) {
   const filename = generateFilename(startDate, endDate);
   
-  // 建立 Blob
+  // Create Blob
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
   
-  // 建立下載連結
+  // Create download link
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
   
-  // 觸發下載
+  // Trigger download
   document.body.appendChild(link);
   link.click();
   
-  // 清理
+  // Cleanup
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
 
-// 匯出供其他模組使用
+// Export for other modules
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     UTF8_BOM,

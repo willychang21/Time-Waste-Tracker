@@ -1,5 +1,7 @@
 {
   "common": {
+    "app_name": "Time Tracker",
+    "page_title": "Time Tracker - {{page}}",
     "loading": "Loading...",
     "no_data": "No Data",
     "seconds": "Seconds",
@@ -25,7 +27,8 @@
   "sidebar": {
     "dashboard": "Dashboard",
     "analytics": "Analytics",
-    "settings": "Settings"
+    "settings": "Settings",
+    "version": "Version {{version}}"
   },
   "dashboard": {
     "subtitle": "Understanding your time usage",

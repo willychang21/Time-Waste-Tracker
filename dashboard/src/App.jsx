@@ -43,6 +43,12 @@ function App() {
     window.location.hash = page;
   };
 
+  // Update browser tab title based on current page (i18n)
+  useEffect(() => {
+    const pageName = t(`sidebar.${currentPage}`);
+    document.title = t('common.page_title', { page: pageName });
+  }, [currentPage, t]);
+
   const { stats, loading: statsLoading, refresh: refreshStats } = useStats(dateRange);
   const { categories, domainCategories, loading: categoriesLoading, refresh: refreshCategories } = useCategories();
   const loading = statsLoading || categoriesLoading;
